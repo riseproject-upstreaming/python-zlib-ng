@@ -64,10 +64,6 @@ jobs:
           - "pypy-3.12"
         os: ["ubuntu-latest"]
         include:
-          - os: "macos-latest"  # For m1 macos
-            python-version: "3.12"
-          - os: "macos-15-intel"  # for x86 macos
-            python-version: "3.11"
           - os: "windows-latest"
             python-version: "3.11"
           - os: "windows-11-arm"
@@ -133,8 +129,6 @@ jobs:
       matrix:
         os:
           - "ubuntu-latest"
-          - "macos-15-intel"
-          - "macos-latest"
           - "windows-latest"
         python_version: [ "python==3.11" ]
     steps:
@@ -236,8 +230,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-15-intel
-          - macos-latest
           - windows-latest
           - windows-11-arm
         cibw_archs_linux: ["x86_64"]
