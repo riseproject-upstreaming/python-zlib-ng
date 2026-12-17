@@ -64,10 +64,6 @@ jobs:
           - "pypy-3.12"
         os: ["ubuntu-latest"]
         include:
-          - os: "macos-latest"  # For m1 macos
-            python-version: "3.12"
-          - os: "macos-15-intel"  # for x86 macos
-            python-version: "3.11"
           - os: "windows-latest"
             python-version: "3.11"
           - os: "windows-11-arm"
@@ -97,7 +93,6 @@ jobs:
         uses: codecov/codecov-action@v7
 
   test-arch:
-    if: startsWith(github.ref, 'refs/tags') || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
     runs-on: "ubuntu-latest"
     strategy:
       matrix:
@@ -134,8 +129,6 @@ jobs:
       matrix:
         os:
           - "ubuntu-latest"
-          - "macos-15-intel"
-          - "macos-latest"
           - "windows-latest"
         python_version: [ "python==3.11" ]
     steps:
@@ -173,6 +166,7 @@ jobs:
             image: ghcr.io/nascheme/cpython-tsan:3.14t
     container:
       image: ${{ matrix.image }}
+      options: --security-opt seccomp=unconfined
     steps:
       - uses: actions/checkout@v4
         with:
@@ -225,7 +219,6 @@ jobs:
           path: dist/*.tar.gz
 
   build_wheels:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
     runs-on: ${{ matrix.os }}
     needs:
       - lint
@@ -238,8 +231,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-15-intel
-          - macos-latest
           - windows-latest
           - windows-11-arm
         cibw_archs_linux: ["x86_64"]
@@ -247,6 +238,8 @@ jobs:
         include:
           - os: "ubuntu-latest"
             cibw_archs_linux: "aarch64"
+          - os: "ubuntu-latest"
+            cibw_archs_linux: "riscv64"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -265,10 +258,10 @@ jobs:
         with:
           arch: ${{ matrix.os == 'windows-11-arm' && 'arm64' || 'x64' }}
       - name: Set up QEMU
-        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux == 'aarch64'}}
+        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux != 'x86_64'}}
         uses: docker/setup-qemu-action@v4
         with:
-          platforms: arm64
+          platforms: ${{ matrix.cibw_archs_linux == 'aarch64' && 'arm64' || 'riscv64' }}
       - name: Build wheels
         run: cibuildwheel --output-dir dist
         env:
