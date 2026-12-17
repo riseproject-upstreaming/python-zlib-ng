@@ -97,7 +97,6 @@ jobs:
         uses: codecov/codecov-action@v7
 
   test-arch:
-    if: startsWith(github.ref, 'refs/tags') || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
     runs-on: "ubuntu-latest"
     strategy:
       matrix:
@@ -225,7 +224,6 @@ jobs:
           path: dist/*.tar.gz
 
   build_wheels:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
     runs-on: ${{ matrix.os }}
     needs:
       - lint
