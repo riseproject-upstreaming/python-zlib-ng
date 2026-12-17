@@ -166,6 +166,7 @@ jobs:
             image: ghcr.io/nascheme/cpython-tsan:3.14t
     container:
       image: ${{ matrix.image }}
+      options: --security-opt seccomp=unconfined
     steps:
       - uses: actions/checkout@v4
         with:
